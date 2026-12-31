@@ -1,0 +1,180 @@
+{
+  "test_images": 59,
+  "test_groups": 36,
+  "validation_cutoffs": {
+    "gray": 46,
+    "probability": 0.33
+  },
+  "metrics": {
+    "otsu": {
+      "dice": {
+        "mean": 0.732598,
+        "median": 0.731508,
+        "p10": 0.666652,
+        "p90": 0.803599,
+        "minimum": 0.607953
+      },
+      "iou": {
+        "mean": 0.580954,
+        "median": 0.576675,
+        "p10": 0.499983,
+        "p90": 0.671791,
+        "minimum": 0.436733
+      },
+      "boundary_f1_2px": {
+        "mean": 0.104225,
+        "median": 0.092141,
+        "p10": 0.041408,
+        "p90": 0.188166,
+        "minimum": 0.019234
+      }
+    },
+    "fixed_intensity": {
+      "dice": {
+        "mean": 0.85502,
+        "median": 0.924824,
+        "p10": 0.510401,
+        "p90": 0.964174,
+        "minimum": 0.341034
+      },
+      "iou": {
+        "mean": 0.778115,
+        "median": 0.860161,
+        "p10": 0.34333,
+        "p90": 0.930826,
+        "minimum": 0.20557
+      },
+      "boundary_f1_2px": {
+        "mean": 0.707616,
+        "median": 0.815794,
+        "p10": 0.298085,
+        "p90": 0.968815,
+        "minimum": 0.066891
+      }
+    },
+    "unet_half": {
+      "dice": {
+        "mean": 0.98677,
+        "median": 0.988136,
+        "p10": 0.98516,
+        "p90": 0.990863,
+        "minimum": 0.906411
+      },
+      "iou": {
+        "mean": 0.974096,
+        "median": 0.97655,
+        "p10": 0.970754,
+        "p90": 0.981892,
+        "minimum": 0.828841
+      },
+      "boundary_f1_2px": {
+        "mean": 0.994135,
+        "median": 1.0,
+        "p10": 0.981396,
+        "p90": 1.0,
+        "minimum": 0.869839
+      }
+    },
+    "unet": {
+      "dice": {
+        "mean": 0.987176,
+        "median": 0.98913,
+        "p10": 0.984189,
+        "p90": 0.99132,
+        "minimum": 0.908012
+      },
+      "iou": {
+        "mean": 0.974885,
+        "median": 0.978493,
+        "p10": 0.96887,
+        "p90": 0.98279,
+        "minimum": 0.831523
+      },
+      "boundary_f1_2px": {
+        "mean": 0.994011,
+        "median": 1.0,
+        "p10": 0.982909,
+        "p90": 1.0,
+        "minimum": 0.864243
+      }
+    }
+  },
+  "paired_dice_gain_over_otsu": {
+    "mean": 0.254578,
+    "bootstrap_95": [
+      0.238159,
+      0.269935
+    ],
+    "n_positive": 59,
+    "n_zero": 0
+  },
+  "paired_dice_gain_over_fixed_intensity": {
+    "mean": 0.132156,
+    "bootstrap_95": [
+      0.091685,
+      0.179945
+    ],
+    "n_positive": 59,
+    "n_zero": 0
+  },
+  "diagnostic_best_brightness_per_image_using_test_labels": {
+    "dice": {
+      "mean": 0.962299,
+      "median": 0.968301,
+      "p10": 0.938315,
+      "p90": 0.975496,
+      "minimum": 0.901687
+    },
+    "n_unet_higher": 59
+  },
+  "exposure": {
+    "dim": {
+      "factor": 0.55,
+      "fixed_intensity": {
+        "mean": 0.752165,
+        "median": 0.747876,
+        "p10": 0.643418,
+        "p90": 0.861871,
+        "minimum": 0.53773
+      },
+      "unet": {
+        "mean": 0.987071,
+        "median": 0.989115,
+        "p10": 0.984193,
+        "p90": 0.9914,
+        "minimum": 0.907947
+      },
+      "otsu": {
+        "mean": 0.733178,
+        "median": 0.732523,
+        "p10": 0.666652,
+        "p90": 0.804215,
+        "minimum": 0.603178
+      }
+    },
+    "bright": {
+      "factor": 1.45,
+      "fixed_intensity": {
+        "mean": 0.542859,
+        "median": 0.463785,
+        "p10": 0.342824,
+        "p90": 0.941628,
+        "minimum": 0.287557
+      },
+      "unet": {
+        "mean": 0.986726,
+        "median": 0.989022,
+        "p10": 0.983238,
+        "p90": 0.990767,
+        "minimum": 0.90804
+      },
+      "otsu": {
+        "mean": 0.761956,
+        "median": 0.759678,
+        "p10": 0.706474,
+        "p90": 0.839779,
+        "minimum": 0.619357
+      }
+    }
+  }
+}

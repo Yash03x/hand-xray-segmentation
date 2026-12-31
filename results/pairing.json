@@ -1,0 +1,27 @@
+{
+  "images": 400,
+  "labels": 400,
+  "matched": 375,
+  "image_only": 25,
+  "label_only": 25,
+  "positional_matches": 32,
+  "archive_matches_revision_prefix": true,
+  "size": 256,
+  "split_seed": 2023,
+  "groups": 237,
+  "splits": {
+    "train": {
+      "pairs": 252,
+      "groups": 165
+    },
+    "validation": {
+      "pairs": 64,
+      "groups": 36
+    },
+    "test": {
+      "pairs": 59,
+      "groups": 36
+    }
+  },
+  "unique_resized_inputs": 375
+}

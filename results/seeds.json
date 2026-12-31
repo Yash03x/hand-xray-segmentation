@@ -1,0 +1,39 @@
+{
+  "split_seed": 2023,
+  "epochs_per_fit": 32,
+  "evaluation_device": "cpu",
+  "runs": [
+    {
+      "seed": 73,
+      "training_device": "mps",
+      "checkpoint_epoch": 32,
+      "validation_cutoff": 0.33,
+      "test_dice_at_half": 0.98677,
+      "test_dice": 0.987176,
+      "test_iou": 0.974885,
+      "test_min_dice": 0.908012
+    },
+    {
+      "seed": 74,
+      "training_device": "mps",
+      "checkpoint_epoch": 18,
+      "validation_cutoff": 0.51,
+      "test_dice_at_half": 0.98707,
+      "test_dice": 0.987098,
+      "test_iou": 0.974777,
+      "test_min_dice": 0.903459
+    },
+    {
+      "seed": 75,
+      "training_device": "mps",
+      "checkpoint_epoch": 17,
+      "validation_cutoff": 0.4,
+      "test_dice_at_half": 0.984323,
+      "test_dice": 0.984526,
+      "test_iou": 0.969822,
+      "test_min_dice": 0.890946
+    }
+  ],
+  "mean_test_dice": 0.986267,
+  "sample_sd_test_dice": 0.001508
+}

@@ -1,0 +1,90 @@
+# Can one number trace a hand?
+
+I revisited my BTech work on hand X-ray segmentation with a new experiment. If I keep every pixel at or above a certain brightness, can I catch a faint fingertip without picking up the background?
+
+[![Compare a simulated hand with its predicted mask and move the brightness cutoff](demo/preview.png)](https://yash03x.github.io/hand-xray/)
+
+[Try the demo](https://yash03x.github.io/hand-xray/). Click **Try 46** on **Neutral**. The brightness rule beats the U-Net there, 0.985 to 0.979. Switch to **Uneven light** and the rule drops to 0.741 while the U-Net scores 0.975.
+
+I [drew the hand in code](handmask/phantom.py) and ran the trained model on each simulation. The chart shows mean Dice on 59 real X-rays. Any cutoff picked from that chart needs a fresh test set.
+
+## 400 images, 400 masks, 375 pairs
+
+The [CGMH archive](https://github.com/yaufan/Hand-X-ray-Segmentation-Database/tree/95067577f0d6121e85c31ea5b7b681b6be0c5db9) has two equal-sized folders. Sorting them and pairing by position gives just **32 matching names**. Joining by full filename left 25 unmatched files on each side. I excluded those files and checked the dimensions and binary masks of all 375 pairs.
+
+I [split the data](results/pairing.json) into 252 training, 64 validation and 59 test images. I kept each of the 237 filename prefixes in one split. This can’t guarantee that different splits contain different people.
+
+## How much did the cutoff matter?
+
+I built a [368,649-parameter model](handmask/network.py) based on [U-Net](https://arxiv.org/abs/1505.04597). It downsamples four times and passes features across matching resolutions through skip connections. I fit each image into a 256 × 256 square, preserving its aspect ratio. The loss combines soft Dice and binary cross-entropy. Both the loss and the scores ignore padding.
+
+I chose the [checkpoint](results/training.json) and both fixed cutoffs on validation data. [Otsu’s method](https://ieeexplore.ieee.org/document/4310076) picks a cutoff from each image’s histogram.
+
+| Method | Mean Dice | Mean IoU |
+| --- | ---: | ---: |
+| Otsu per image | 0.7326 | 0.5810 |
+| Brightness ≥ 46 | 0.8550 | 0.7781 |
+| U-Net ≥ 0.50 | 0.9868 | 0.9741 |
+| U-Net ≥ 0.33 | **0.9872** | **0.9749** |
+
+Both scores average mask overlap across images. A perfect match scores 1. The [mean Dice gain](results/evaluation.json) over brightness ≥ 46 was 0.1322. A paired bootstrap resampling the 36 test groups 10,000 times gave a 95% interval of 0.0917 to 0.1799.
+
+**What if I gave the brightness rule the answers?** I tried every cutoff against each test mask and kept the best one per image. That gives an [upper bound](handmask/evaluate.py) of **0.9623 mean Dice** for the rule “keep pixels at or above one cutoff” on these images. The frozen U-Net did better on all 59.
+
+In a [brightness stress test](results/evaluation.json), I multiplied intensities by 1.45 and clipped them at 255. The fixed rule dropped to 0.543 mean Dice. The U-Net stayed at 0.987. This only tests a digital brightness change.
+
+## How far can a little geometry go?
+
+I had already seen the aggregate test scores when I designed this [exploratory follow-up](handmask/classical.py). For each image I took the median brightness of Otsu’s darker group and moved partway toward Otsu’s cutoff. I kept the largest connected region above that threshold and filled its holes. I tried ten fractions from 10% to 100% on validation. **20%** won.
+
+I locked that fraction and scored the same 59 images once. The adaptive cutoff alone scored 0.9344 mean Dice. Cleanup raised it to **0.9616**. The [paired comparisons](results/classical.json) use the same group bootstrap as above.
+
+| Comparison | Mean Dice gain | 95% interval |
+| --- | ---: | ---: |
+| Spatial rule over brightness ≥ 46 | 0.1065 | 0.0669 to 0.1530 |
+| Spatial rule over its cutoff alone | 0.0271 | 0.0129 to 0.0435 |
+| U-Net over the spatial rule | 0.0256 | 0.0207 to 0.0332 |
+
+## Did I get lucky with one training seed?
+
+I kept seed 73 in the demo and [repeated training](handmask/seed_study.py) with seeds 74 and 75. Changing the seed changes initialization, shuffling and augmentation. All three fits used the same split and 32 epochs. I picked each checkpoint by validation Dice at 0.50, then searched 0.01 through 0.99 on validation alone.
+
+| Training seed | Epoch selected | Cutoff | Mean test Dice | Lowest test Dice |
+| ---: | ---: | ---: | ---: | ---: |
+| 73 | 32 | 0.33 | 0.98718 | 0.90801 |
+| 74 | 18 | 0.51 | 0.98710 | 0.90346 |
+| 75 | 17 | 0.40 | 0.98453 | 0.89095 |
+
+Across [all three runs](results/seeds.json), mean Dice was 0.98627 with a sample standard deviation of 0.00151. That spread measures training variation on the same 59 images. It tells us little about performance on new patients or at another hospital.
+
+[CGMH](https://github.com/yaufan/Hand-X-ray-Segmentation-Database/tree/95067577f0d6121e85c31ea5b7b681b6be0c5db9#data-description) produced the reference masks with image processing. They cover the whole hand and part of the forearm. This experiment measures agreement with those outlines on one dataset. It does not predict age or sex, locate individual bones or support clinical decisions.
+
+## Run it locally
+
+Open [demo/index.html](demo/index.html) directly for the sliders. For a first run with Python 3.12, the included weights and simulations are enough. The sample command computes all three methods from scratch and prints their Dice scores.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m handmask.sample
+python -m pytest -q
+```
+
+To reproduce the [results](results/evaluation.json) with the bundled weights, download the archive (about 770 MiB). Keep it and the processed images in the ignored `private/` directory.
+
+```sh
+mkdir -p private
+rev=95067577f0d6121e85c31ea5b7b681b6be0c5db9
+curl -fL "https://codeload.github.com/yaufan/Hand-X-ray-Segmentation-Database/zip/$rev" -o private/cgmh.zip
+python -m handmask.data private/cgmh.zip
+python -m handmask.evaluate
+python -m handmask.classical
+python -m handmask.export --report runs/evaluation.json --out runs/data.js
+```
+
+[Data preparation](handmask/data.py) checks the revision and one checksum over the 375 sorted names and their paired PNG contents before writing the cache. To retrain a single model, run `python -m handmask.train` followed by `python -m handmask.evaluate --weights runs/weights.npz`.
+
+To repeat the [three-seed study](handmask/seed_study.py), run `python -m handmask.seed_study --device mps`. This reuses the original weights for seed 73, fits 74 and 75 sequentially and saves the comparison to `runs/seed-study/seeds.json`. Add `--refit-original` to train all three. Use a fresh `--out` directory for each repeat. I trained on Apple Silicon and evaluated on CPU. You can also train with `--device cpu` or `--device cuda`. Results may vary across runs and devices.
+
+The [CGMH license](docs/CGMH-LICENSE.txt) credits yaufan. The demo uses [DM Sans](https://github.com/googlefonts/dm-fonts) under the [SIL Open Font License 1.1](demo/dm-sans-LICENSE.txt).
