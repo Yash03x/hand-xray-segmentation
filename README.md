@@ -75,6 +75,30 @@ The margin left little room for savings. A rectangle around the reference itself
 
 I added this analysis after seeing the segmentation scores. A single reference pixel outside the crop counts as a miss. The labels come from image processing, so this strict check cannot say which misses matter for any downstream task. The 95% setting is an empirical choice on these validation groups, with no coverage guarantee on new data.
 
+## Segment a local PNG
+
+With [the Python dependencies](#run-it-locally) installed, try a simulated hand or supply a local 8-bit grayscale PNG. Each command creates a new directory and refuses to overwrite an existing one.
+
+```sh
+python -m handmask.segment --example faint --out private/faint
+python -m handmask.segment --image private/input.png --out private/prediction
+```
+
+[The command](handmask/segment.py) runs offline on CPU. It writes a binary `mask.png` at the input dimensions and a `region.json` with the padded crop coordinates. It saves no copy of the input. Keep images and predictions in the ignored `private/` directory. The loader expects the same single-channel, 8-bit intensity convention as the training data. It rejects DICOM, color and 16-bit files.
+
+Use the Python interface if the image is already in memory.
+
+```python
+from pathlib import Path
+from handmask.segment import read_png, segment
+
+image = read_png(Path("private/input.png"))
+mask, box, report = segment(image)
+region = image[box.slices]
+```
+
+The model works on the 256 × 256 grid used during training. I remove padding, resize the binary mask with nearest-neighbor interpolation and round crop bounds outward. A blank mask returns the full image field. The published overlap scores use the working grid. Resizing the prediction cannot recover detail lost during downsampling.
+
 ## Run it locally
 
 Open [demo/index.html](demo/index.html) directly for the sliders. For a first run with Python 3.12, the included weights and simulations are enough. The sample command computes all three methods from scratch and prints their Dice scores.

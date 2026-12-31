@@ -60,20 +60,32 @@ def split_groups(names):
     return g, split
 
 
-def letterbox(image, mask, size=SIZE):
-    if image.ndim != 2 or image.shape != mask.shape:
-        raise ValueError("mismatched image and mask dimensions")
-    if np.any((mask != 0) & (mask != 255)) or not np.any(mask) or np.all(mask):
-        raise ValueError("expected a nontrivial binary mask")
+def fit_image(image, size=SIZE):
+    """Use exactly the same area resampling and padding in training and inference."""
+    if image.ndim != 2 or image.size == 0 or image.dtype != np.uint8:
+        raise ValueError("expected nonempty 8-bit grayscale pixels")
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+        raise ValueError("expected a positive grid size")
     h, w = image.shape
     scale = size / max(h, w)
     rows, cols = max(1, round(h * scale)), max(1, round(w * scale))
     top, left = (size - rows) // 2, (size - cols) // 2
     area = np.s_[top : top + rows, left : left + cols]
-    x, y, valid = np.zeros((3, size, size), np.uint8)
+    x, valid = np.zeros((2, size, size), np.uint8)
     x[area] = cv2.resize(image, (cols, rows), interpolation=cv2.INTER_AREA)
-    y[area] = cv2.resize(mask, (cols, rows), interpolation=cv2.INTER_NEAREST) // 255
     valid[area] = 1
+    return x, valid, area
+
+
+def letterbox(image, mask, size=SIZE):
+    if image.ndim != 2 or image.shape != mask.shape:
+        raise ValueError("mismatched image and mask dimensions")
+    if np.any((mask != 0) & (mask != 255)) or not np.any(mask) or np.all(mask):
+        raise ValueError("expected a nontrivial binary mask")
+    x, valid, area = fit_image(image, size)
+    rows, cols = x[area].shape
+    y = np.zeros_like(x)
+    y[area] = cv2.resize(mask, (cols, rows), interpolation=cv2.INTER_NEAREST) // 255
     return x, y, valid
 
 
