@@ -59,6 +59,22 @@ Across [all three runs](results/seeds.json), mean Dice was 0.98627 with a sample
 
 [CGMH](https://github.com/yaufan/Hand-X-ray-Segmentation-Database/tree/95067577f0d6121e85c31ea5b7b681b6be0c5db9#data-description) produced the reference masks with image processing. They cover the whole hand and part of the forearm. This experiment measures agreement with those outlines on one dataset. It does not predict age or sex, locate individual bones or support clinical decisions.
 
+## Would I crop the next model’s input this tightly?
+
+A high Dice score can hide a missing edge. I drew the smallest rectangle around each prediction and counted how much of the *reference* mask fell inside it. The tight U-Net crops kept **99.84%** of the foreground on average, yet only **21 of 59** contained every reference pixel.
+
+I tried one follow-up rule. Within each validation group I found the largest margin needed to include every reference pixel in every image. I then chose the smallest common margin covering at least 95% of groups, here 35 of 36. I froze a separate margin for each method. The table shows what happened on the original test split.
+
+| Crop from | Tight crops with full coverage | Mean area kept | Margin | Padded crops with full coverage | Mean area kept |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Brightness | 33/59 | 82.36% | 22 px | 59/59 | 93.92% |
+| Spatial rule | 2/59 | 49.76% | 37 px | 59/59 | 91.65% |
+| U-Net | 21/59 | 50.03% | 36 px | 59/59 | 91.29% |
+
+The margin left little room for savings. A rectangle around the reference itself would keep 50.36% on average. The area fractions use the valid image field, excluding the padding used to make it square. Margins are in pixels on the 256 × 256 working grid. Each [crop](handmask/crop.py) stops at the edge of the valid field. An empty prediction falls back to the whole image field, which [never happened on this test](results/crop.json).
+
+I added this analysis after seeing the segmentation scores. A single reference pixel outside the crop counts as a miss. The labels come from image processing, so this strict check cannot say which misses matter for any downstream task. The 95% setting is an empirical choice on these validation groups, with no coverage guarantee on new data.
+
 ## Run it locally
 
 Open [demo/index.html](demo/index.html) directly for the sliders. For a first run with Python 3.12, the included weights and simulations are enough. The sample command computes all three methods from scratch and prints their Dice scores.
@@ -68,6 +84,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m handmask.sample
+python -m handmask.crop
 python -m pytest -q
 ```
 
@@ -80,6 +97,7 @@ curl -fL "https://codeload.github.com/yaufan/Hand-X-ray-Segmentation-Database/zi
 python -m handmask.data private/cgmh.zip
 python -m handmask.evaluate
 python -m handmask.classical
+python -m handmask.crop --cache private --out runs/crop.json
 python -m handmask.export --report runs/evaluation.json --out runs/data.js
 ```
 

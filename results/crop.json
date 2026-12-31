@@ -1,0 +1,97 @@
+{
+  "exploratory_follow_up": true,
+  "selection": "smallest margin covering all masks in at least 95% of validation groups",
+  "validation": {
+    "brightness": {
+      "groups": 36,
+      "required_groups": 35,
+      "covered_groups": 35,
+      "padding_pixels": 22
+    },
+    "spatial": {
+      "groups": 36,
+      "required_groups": 35,
+      "covered_groups": 35,
+      "padding_pixels": 37
+    },
+    "unet": {
+      "groups": 36,
+      "required_groups": 35,
+      "covered_groups": 35,
+      "padding_pixels": 36
+    }
+  },
+  "test_images": 59,
+  "test_groups": 36,
+  "results": {
+    "brightness": {
+      "tight": {
+        "padding_pixels": 0,
+        "whole_images": 33,
+        "whole_groups": 15,
+        "mean_fraction_retained": 0.99793601,
+        "worst_fraction_retained": 0.95269275,
+        "mean_area_kept": 0.82364033,
+        "empty_fallbacks": 0
+      },
+      "padded": {
+        "padding_pixels": 22,
+        "whole_images": 59,
+        "whole_groups": 36,
+        "mean_fraction_retained": 1.0,
+        "worst_fraction_retained": 1.0,
+        "mean_area_kept": 0.93924023,
+        "empty_fallbacks": 0
+      }
+    },
+    "spatial": {
+      "tight": {
+        "padding_pixels": 0,
+        "whole_images": 2,
+        "whole_groups": 1,
+        "mean_fraction_retained": 0.9967032,
+        "worst_fraction_retained": 0.95961206,
+        "mean_area_kept": 0.49763833,
+        "empty_fallbacks": 0
+      },
+      "padded": {
+        "padding_pixels": 37,
+        "whole_images": 59,
+        "whole_groups": 36,
+        "mean_fraction_retained": 1.0,
+        "worst_fraction_retained": 1.0,
+        "mean_area_kept": 0.91649241,
+        "empty_fallbacks": 0
+      }
+    },
+    "unet": {
+      "tight": {
+        "padding_pixels": 0,
+        "whole_images": 21,
+        "whole_groups": 13,
+        "mean_fraction_retained": 0.99837224,
+        "worst_fraction_retained": 0.93999664,
+        "mean_area_kept": 0.50025255,
+        "empty_fallbacks": 0
+      },
+      "padded": {
+        "padding_pixels": 36,
+        "whole_images": 59,
+        "whole_groups": 36,
+        "mean_fraction_retained": 1.0,
+        "worst_fraction_retained": 1.0,
+        "mean_area_kept": 0.91291109,
+        "empty_fallbacks": 0
+      }
+    }
+  },
+  "reference_box_diagnostic": {
+    "padding_pixels": 0,
+    "whole_images": 59,
+    "whole_groups": 36,
+    "mean_fraction_retained": 1.0,
+    "worst_fraction_retained": 1.0,
+    "mean_area_kept": 0.50363664,
+    "empty_fallbacks": 0
+  }
+}
